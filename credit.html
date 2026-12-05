@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lien intelligence for building-material suppliers: every claim of lien recorded in the county, traced to the contractor on the job, so you see which of your accounts other suppliers are chasing for payment. Free lien check on your contractor accounts.">
+<title>Contractor lien check · Timberseek</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#1F4D3A">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+
+<style>
+  /* Layout concept: industrial trade sheet — modular bands, left-aligned, heavy rule lines,
+     condensed signage headings, mono numerals for permit data. Matches the Timberseek
+     snapshot and leave-behind: Barlow Condensed + Source Sans 3, cream / ink / forest, copper highlight. */
+
+  :root {
+    --bg:       #F6F3EC;
+    --paper:    #FFFFFF;
+    --fg:       #1C1F1B;
+    --body-fg:  #3A3F38;
+    --muted:    #555A52;
+    --rule:     #C9C4B8;
+    --line:     #1C1F1B;
+    --accent:   #1F4D3A;
+    --forest:   #1F4D3A;
+    --forest-hover: #163828;
+    --copper:   #B8691E;
+    --on-forest-hi: #E3A563;
+    --mark:     #163828;
+    --panel-fg: #F6F3EC;
+    --tag-bg:   rgba(31, 77, 58, 0.07);
+
+    --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --body:    "Source Sans 3", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono:    "IBM Plex Mono", "SF Mono", "Courier New", monospace;
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:       #121513;
+      --paper:    #1A1E1B;
+      --fg:       #ECE8DF;
+      --body-fg:  #CFCAC0;
+      --muted:    #A39E92;
+      --rule:     #343A35;
+      --line:     #6B716A;
+      --accent:   #8CC3A5;
+      --forest:   #2F6B51;
+      --forest-hover: #3A7D5F;
+      --copper:   #D89550;
+      --on-forest-hi: #F0BC85;
+      --mark:     #B5DBC6;
+      --panel-fg: #F6F3EC;
+      --tag-bg:   rgba(140, 195, 165, 0.10);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg:       #121513;
+    --paper:    #1A1E1B;
+    --fg:       #ECE8DF;
+    --body-fg:  #CFCAC0;
+    --muted:    #A39E92;
+    --rule:     #343A35;
+    --line:     #6B716A;
+    --accent:   #8CC3A5;
+    --forest:   #2F6B51;
+    --forest-hover: #3A7D5F;
+    --copper:   #D89550;
+    --on-forest-hi: #F0BC85;
+    --mark:     #B5DBC6;
+    --panel-fg: #F6F3EC;
+    --tag-bg:   rgba(140, 195, 165, 0.10);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-block: 0;
+    padding-left:  max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .page { max-width: 1120px; margin: 0 auto; }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--mark); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  /* shared label style: condensed caps, like the snapshot's section labels */
+  .eyebrow, .section-head .eyebrow, .pillar .no {
+    font-family: var(--display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* ─── NAV ─────────────────────────────────────────────── */
+  nav.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: 20px 14px;
+    border-bottom: 2px solid var(--line);
+    font-family: var(--mono);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    color: var(--fg);
+    text-transform: none;
+  }
+  .brand .tm {
+    font-family: var(--body);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    align-self: flex-start;
+    margin-left: -6px;
+  }
+  .brand .mark { width: 30px; height: 30px; flex: none; display: block; }
+  nav .status { display: flex; gap: 20px; align-items: center; }
+  nav .status .dot {
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--copper); margin-right: 7px; vertical-align: middle;
+  }
+  nav .status .mobile-hide { display: inline; }
+  @media (max-width: 540px) {
+    nav .status .mobile-hide { display: none; }
+    nav.topbar { font-size: 11px; }
+    .brand { font-size: 25px; gap: 8px; }
+    .brand .mark { width: 26px; height: 26px; }
+  }
+
+  /* ─── HERO ────────────────────────────────────────────── */
+  section.hero {
+    padding-block: 64px 56px;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    section.hero { grid-template-columns: 1fr; gap: 40px; padding-block: 44px 40px; }
+  }
+
+  .hero .eyebrow {
+    font-size: 16px;
+    margin-bottom: 18px;
+    display: inline-block;
+  }
+
+  h1.hero-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(46px, 7vw, 80px);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    margin: 0 0 22px;
+    text-wrap: balance;
+    color: var(--fg);
+  }
+  h1.hero-title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p.lede {
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--body-fg);
+    max-width: 54ch;
+    margin: 0 0 32px;
+  }
+
+  .cta-row {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    margin-bottom: 24px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px;
+    padding: 12px 22px;
+    font-family: var(--body);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1.5px solid transparent;
+    transition: translate 0.15s ease, background 0.15s ease;
+  }
+  .btn:active { translate: 0 1px; }
+  .btn-primary {
+    background: var(--forest); color: var(--panel-fg);
+    border-color: var(--forest);
+  }
+  .btn-primary:hover { background: var(--forest-hover); border-color: var(--forest-hover); color: var(--panel-fg); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--line);
+  }
+  .btn-ghost:hover { background: var(--paper); color: var(--fg); }
+
+  .hero .trust {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+  }
+  .hero .trust b { color: var(--fg); font-weight: 600; }
+
+  /* ─── PERMIT CARD (hero right) ────────────────────────── */
+  .permit-card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 24px;
+    position: relative;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+  .permit-card::before {
+    content: "SAMPLE RECORD";
+    position: absolute; top: 0; right: 0;
+    background: var(--forest); color: var(--panel-fg);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    padding: 5px 10px;
+    border-bottom-left-radius: 4px;
+  }
+  .permit-card h3 {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .permit-row {
+    display: grid; grid-template-columns: 100px 1fr;
+    gap: 10px;
+    padding-block: 5px;
+  }
+  .permit-row:not(:last-child) { border-bottom: 1px solid var(--rule); }
+  .permit-row .label { color: var(--muted); letter-spacing: 0.06em; font-size: 11px; text-transform: uppercase; align-self: center; }
+  .permit-row .value { color: var(--fg); font-weight: 500; }
+  .permit-row .value.hi { color: var(--accent); font-weight: 600; }
+  .permit-score {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: var(--tag-bg);
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+  }
+  .permit-score .label {
+    font-size: 10px; letter-spacing: 0.14em; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .permit-score .value {
+    font-family: var(--display);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .permit-score .value small {
+    font-family: var(--body); font-size: 12px; color: var(--muted);
+    font-weight: 600; letter-spacing: 0; margin-left: 6px;
+  }
+  .permit-score .parts {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .permit-note {
+    margin: 10px 0 0;
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── SECTION BASICS ──────────────────────────────────── */
+  section.band {
+    padding-block: 72px;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (max-width: 540px) {
+    section.band { padding-block: 48px; }
+  }
+
+  .section-head { margin-bottom: 44px; max-width: 58ch; }
+  .section-head .eyebrow {
+    font-size: 16px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .section-head h2 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(34px, 4.6vw, 52px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .section-head p {
+    font-size: 18px;
+    color: var(--body-fg);
+    margin: 0;
+    max-width: 56ch;
+  }
+
+  /* ─── 3-UP GRID ───────────────────────────────────────── */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+  @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; gap: 28px; } }
+
+  .pillar {
+    border-top: 2px solid var(--line);
+    padding-top: 20px;
+    min-width: 0;
+  }
+  .pillar .no {
+    font-size: 15px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .pillar h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    margin: 0 0 10px;
+    line-height: 1.05;
+  }
+  .pillar p {
+    margin: 0;
+    color: var(--body-fg);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* proof line: real figures from a market report */
+  .proof {
+    margin-top: 44px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 24px;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .proof .tag {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .proof b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 540px) { .proof { grid-template-columns: 1fr; } }
+
+  /* ─── HOW IT WORKS (steps) ─────────────────────────────── */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    overflow: hidden;
+  }
+  .step {
+    padding: 28px 26px;
+    border-right: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .step:last-child { border-right: none; }
+  @media (max-width: 820px) {
+    .steps { grid-template-columns: 1fr; }
+    .step { border-right: none; border-bottom: 1px solid var(--rule); }
+    .step:last-child { border-bottom: none; }
+  }
+  .step .step-no {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--forest); color: var(--panel-fg);
+    font-family: var(--body);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .step h3 {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    line-height: 1.05;
+  }
+  .step p {
+    margin: 0;
+    color: var(--body-fg);
+    font-size: 16px;
+  }
+
+  /* ─── AUDIENCE LIST ───────────────────────────────────── */
+  .audience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 540px) { .audience-grid { grid-template-columns: 1fr; } }
+  .audience-grid > div {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 18px 20px;
+    display: flex; align-items: baseline; gap: 14px;
+    min-width: 0;
+  }
+  .audience-grid .idx {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    min-width: 24px;
+  }
+  .audience-grid .name {
+    font-family: var(--display);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+  .audience-grid .sub {
+    display: block;
+    font-family: var(--body);
+    font-size: 15px;
+    color: var(--body-fg);
+    margin-top: 4px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  /* ─── DATA PANEL ──────────────────────────────────────── */
+  .data-panel {
+    background: var(--forest);
+    color: var(--panel-fg);
+    margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+    padding-block: 72px;
+  }
+  .data-panel .inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left:  max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .data-panel .section-head h2,
+  .data-panel .section-head p { color: var(--panel-fg); }
+  .data-panel .section-head p { opacity: 0.85; }
+  .data-panel .section-head .eyebrow { color: var(--on-forest-hi); }
+
+  .data-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    border-top: 1px solid rgba(246,243,236,0.3);
+    padding-top: 32px;
+  }
+  @media (max-width: 820px) { .data-stats { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 400px) { .data-stats { grid-template-columns: 1fr; } }
+  .data-stat .figure {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(44px, 6vw, 64px);
+    line-height: 1;
+    color: var(--on-forest-hi);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+  }
+  .data-stat .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    line-height: 1.4;
+  }
+
+  /* ─── PRICING ─────────────────────────────────────────── */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+    overflow: hidden;
+  }
+  .price {
+    padding: 28px 26px;
+    border-right: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .price:last-child { border-right: none; }
+  .price-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 820px) {
+    .price-grid, .price-grid.two { grid-template-columns: 1fr; }
+    .price { border-right: none; border-bottom: 1px solid var(--rule); }
+    .price:last-child { border-bottom: none; }
+  }
+  .price .size {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .price .amt {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .price .amt small {
+    font-family: var(--body);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .price .amt small { white-space: nowrap; }
+  @media (min-width: 821px) and (max-width: 1100px) {
+    .price-grid:not(.two) .price { padding: 24px 20px; }
+    .price-grid:not(.two) .price .amt { font-size: 42px; }
+  }
+  .price .eg {
+    margin: 14px 0 0;
+    font-size: 15px;
+    color: var(--body-fg);
+  }
+  .price .price-link {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .price .price-link:hover { text-decoration: underline; }
+  .price-terms {
+    list-style: none; padding: 0; margin: 28px 0 0;
+    display: flex; flex-wrap: wrap; gap: 10px 28px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .price-terms li::before { content: "✓ "; color: var(--accent); font-weight: 600; }
+
+  /* ─── CTA BAND ────────────────────────────────────────── */
+  .cta-band {
+    padding-block: 80px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .cta-band { grid-template-columns: 1fr; gap: 32px; padding-block: 56px; }
+  }
+  .cta-band .eyebrow { font-size: 16px; display: block; margin-bottom: 14px; }
+  .cta-band h2 {
+    font-family: var(--display);
+    font-size: clamp(36px, 4.6vw, 54px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    margin: 0 0 18px;
+    text-wrap: balance;
+  }
+  .cta-band p {
+    color: var(--body-fg);
+    font-size: 17.5px;
+    margin: 0;
+  }
+  .offer-steps {
+    list-style: none; padding: 0; margin: 22px 0 0;
+    display: grid; gap: 14px;
+  }
+  .offer-steps li {
+    display: flex; gap: 14px; align-items: flex-start;
+    font-size: 16.5px; line-height: 1.45; color: var(--fg);
+  }
+  .offer-steps .n {
+    flex: none; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--forest); color: var(--panel-fg);
+    font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .signup {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    padding: 28px;
+  }
+  form.signup .fields { display: grid; gap: 14px; }
+  form.signup .label {
+    font-family: var(--body);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--body-fg);
+    margin-bottom: 6px;
+    display: block;
+  }
+  form.signup input[type="email"],
+  form.signup input[type="text"],
+  form.signup select {
+    width: 100%;
+    min-height: 46px;
+    font-family: var(--body);
+    font-size: 16px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--rule);
+    background: var(--bg);
+    color: var(--fg);
+    border-radius: 4px;
+  }
+  form.signup input:focus,
+  form.signup select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    border-color: var(--accent);
+  }
+  form.signup button {
+    margin-top: 6px;
+    width: 100%;
+    justify-content: center;
+  }
+  .signup .checkout-summary .size {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+  }
+  .signup .checkout-summary .amt {
+    font-family: var(--display); font-weight: 700; font-size: 56px; line-height: 1;
+    color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .signup .checkout-summary .amt small {
+    font-family: var(--body); font-size: 15px; font-weight: 600; color: var(--muted); margin-left: 6px;
+  }
+  .signup .checkout-summary .then { margin: 12px 0 0; font-size: 15px; color: var(--body-fg); }
+  .signup .btn { width: 100%; justify-content: center; margin-top: 6px; }
+  .signup .fine a { color: var(--body-fg); }
+  .signup .fine,
+  form.signup .fine {
+    font-family: var(--body);
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  form.signup .error {
+    font-size: 14px;
+    font-weight: 600;
+    color: #A33A1E;
+  }
+  :root[data-theme="dark"] form.signup .error { color: #F0A58A; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) form.signup .error { color: #F0A58A; } }
+  form.signup .success {
+    display: none;
+    padding: 16px 18px;
+    background: var(--tag-bg);
+    border: 1.5px solid var(--accent);
+    border-radius: 4px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--fg);
+  }
+  form.signup .success p { margin: 0 0 10px; font-size: 15px; color: var(--fg); }
+  form.signup .success p:last-child { margin-bottom: 0; }
+  form.signup .addr {
+    display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 13.5px;
+    user-select: all;
+  }
+  form.signup .copy {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    min-height: 32px;
+    padding: 4px 10px; border: 1.5px solid var(--rule); background: var(--paper); color: var(--fg);
+    border-radius: 4px; cursor: pointer;
+  }
+  form.signup.sent .fields { display: none; }
+  form.signup.sent .success { display: block; }
+
+  /* ─── FOOTER ──────────────────────────────────────────── */
+  footer.foot {
+    padding-block: 36px;
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--muted);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 540px) {
+    footer.foot { grid-template-columns: 1fr; }
+  }
+  footer.foot .meta { line-height: 1.65; }
+  footer.foot .meta .brand { font-size: 24px; margin-bottom: 8px; }
+  footer.foot .meta .brand .mark { width: 24px; height: 24px; }
+  footer.foot .legal { text-align: right; line-height: 1.8; }
+  @media (max-width: 540px) { footer.foot .legal { text-align: left; } }
+  footer.foot a { color: var(--body-fg); text-decoration-color: var(--rule); }
+  footer.foot a:hover { color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+</style>
+<style>
+  /* lien check page: the sample card is an account check, not a permit */
+  .permit-card.credit::before { content: "SAMPLE ACCOUNT CHECK"; }
+  .flag {
+    margin-top: 16px; padding: 12px 14px;
+    background: rgba(184, 105, 30, 0.10);
+    border: 1.5px solid var(--copper); border-radius: 4px;
+  }
+  .flag .label { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .flag .value { font-family: var(--display); font-size: 30px; font-weight: 700; color: var(--copper); line-height: 1; }
+  .flag .parts { margin-top: 6px; font-size: 11px; color: var(--muted); letter-spacing: 0.02em; }
+  .limits { max-width: 70ch; color: var(--body-fg); font-size: 17px; }
+  .limits p { margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="topbar">
+    <a href="/" class="brand" style="text-decoration:none">
+      <img class="mark" src="/logo.svg" alt="" width="30" height="30">
+      Timberseek <span class="tm">™</span>
+    </a>
+    <span class="status">
+      <span><span class="dot"></span>NOW COVERING<span class="mobile-hide"> · BROWARD COUNTY, FL</span></span>
+    </span>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Lien intelligence for building-material suppliers</span>
+      <h1 class="hero-title">
+        See which contractors other suppliers are chasing <em>before you ship the next load.</em>
+      </h1>
+      <p class="lede">
+        Every claim of lien recorded in the county names a supplier that wasn't paid on a real job.
+        We trace each one back to the contractor on that job and flag the accounts on your books
+        that other suppliers are filing against.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#request">
+          Check my contractor accounts
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="trust"><b>Broward County</b> live · Miami-Dade coming · Public county records only</p>
+    </div>
+
+    <div class="permit-card credit" aria-label="Sample account check">
+      <h3>Contractor watch</h3>
+      <div class="permit-row"><span class="label">Contractor</span><span class="value hi">Coastline Roofing LLC</span></div>
+      <div class="permit-row"><span class="label">Jobs, 12 mo</span><span class="value">41 notices of commencement</span></div>
+      <div class="permit-row"><span class="label">Liens on jobs</span><span class="value">6, from 4 other suppliers</span></div>
+      <div class="permit-row"><span class="label">Tax liens</span><span class="value">1 · FL Dept. of Revenue</span></div>
+      <div class="permit-row"><span class="label">Latest</span><span class="value">Claim of lien · Nov 18</span></div>
+      <div class="flag">
+        <div class="label">Liens per 100 jobs</div>
+        <div class="value">14.6</div>
+      </div>
+      <p class="permit-note">Sample only: the contractor and figures are made up to show the format.</p>
+    </div>
+  </section>
+
+  <section class="band" id="what">
+    <div class="section-head">
+      <span class="eyebrow">What you get</span>
+      <h2>Your accounts, checked against every lien in the county.</h2>
+      <p>A busy contractor collects a lien now and then. A rising rate, several suppliers at once,
+         or a tax lien is the warning worth catching before the next order ships on terms.</p>
+    </div>
+    <div class="grid-3">
+      <div class="pillar">
+        <span class="no">01</span>
+        <h3>Every lien, traced to a job</h3>
+        <p>A supplier's lien names the property owner, not the contractor. We match it to the notice of
+           commencement on the same parcel, so each lien lands on the contractor who ran the job.</p>
+      </div>
+      <div class="pillar">
+        <span class="no">02</span>
+        <h3>Ranked by rate, not raw count</h3>
+        <p>Liens per 100 jobs, so a contractor who pulls 200 permits a year isn't flagged for the same
+           three liens that would be a red flag on 20.</p>
+      </div>
+      <div class="pillar">
+        <span class="no">03</span>
+        <h3>Tax liens and new filings</h3>
+        <p>State and IRS tax liens name the contractor directly. New liens against your accounts are flagged
+           as the county records them, not at the next annual review.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="how">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>From county record to your watch list in three steps.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-no">1</div>
+        <h3>Collected daily</h3>
+        <p>Notices of commencement, claims of lien, releases and tax liens, pulled from the county's
+           official records as they're recorded.</p>
+      </div>
+      <div class="step">
+        <div class="step-no">2</div>
+        <h3>Traced to the contractor</h3>
+        <p>Each lien is matched to the most recent notice of commencement on the same property, which names
+           the contractor that hired the work.</p>
+      </div>
+      <div class="step">
+        <div class="step-no">3</div>
+        <h3>Checked against your accounts</h3>
+        <p>You get your contractor accounts ranked by risk, with the liens behind each flag, and an alert
+           when a new one is recorded.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="who">
+    <div class="section-head">
+      <span class="eyebrow">Who it's for</span>
+      <h2>Built for the people who approve terms.</h2>
+      <p>Credit managers, AR teams and owners at suppliers who sell to contractors on account.</p>
+    </div>
+    <div class="audience-grid">
+      <div><span class="idx">01</span><span class="name">Roofing supply<span class="sub">Tile, shingle and underlayment distributors</span></span></div>
+      <div><span class="idx">02</span><span class="name">Windows &amp; doors<span class="sub">Impact window and door suppliers</span></span></div>
+      <div><span class="idx">03</span><span class="name">Lumber, truss &amp; millwork<span class="sub">Yards, truss plants and millwork shops</span></span></div>
+      <div><span class="idx">04</span><span class="name">Block, steel &amp; trade supply<span class="sub">Concrete, rebar, electrical and plumbing distributors</span></span></div>
+    </div>
+  </section>
+
+  <section class="band" id="limits">
+    <div class="section-head">
+      <span class="eyebrow">Read it right</span>
+      <h2>A lien is a signal, not a verdict.</h2>
+    </div>
+    <div class="limits">
+      <p>Suppliers file liens to protect their rights, sometimes before a payment is even late, and some liens
+         are disputed or released within weeks. We show releases next to liens and rank by rate so one filing
+         doesn't brand a good customer.</p>
+      <p>Use it the way you'd use a trade reference: a reason to look closer, ask for a deposit or shorten
+         terms, not a decision on its own. Everything we show comes from public county records you can pull
+         up yourself.</p>
+    </div>
+  </section>
+
+  <section class="cta-band" id="request">
+    <div>
+      <span class="eyebrow">Get started</span>
+      <h2>Check your own accounts first. Then decide.</h2>
+      <p>Send us your contractor accounts and we'll run them against every lien and notice of commencement
+         recorded in Broward County.</p>
+      <ol class="offer-steps">
+        <li><span class="n">1</span><span><a href="mailto:hello@timberseek.co?subject=Contractor%20lien%20check&amp;body=Company%3A%0AContractor%20accounts%20to%20check%20(or%20attach%20a%20list)%3A%0A">Email us</a> your company name and the contractor accounts you want checked. A short list is fine.</span></li>
+        <li><span class="n">2</span><span>Your free lien check arrives within two business days: each account's jobs, liens from other suppliers, tax liens and rate.</span></li>
+        <li><span class="n">3</span><span>If it's useful, we set up monitoring so new filings against your accounts reach you as they're recorded.</span></li>
+      </ol>
+      <p style="margin-top:20px;font-size:15px;">
+        Covering Broward County, FL now; Miami-Dade County next. Your account list stays private and is used
+        only to run your check.</p>
+      <p style="margin-top:8px;font-size:15px;">
+        Prefer the phone? Call <a href="tel:+16785498320">678.549.8320</a>.
+      </p>
+    </div>
+
+    <div class="signup">
+      <div class="checkout-summary">
+        <div class="size">Contractor lien check · Broward County, FL</div>
+        <div class="amt">Free<small>first check</small></div>
+        <p class="then">No card, no contract. We'll quote monitoring once you've seen your own accounts.</p>
+      </div>
+      <a href="mailto:hello@timberseek.co?subject=Contractor%20lien%20check&amp;body=Company%3A%0AContractor%20accounts%20to%20check%20(or%20attach%20a%20list)%3A%0A" class="btn btn-primary">
+        Check my contractor accounts
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+      </a>
+      <div class="fine">
+        Opens an email to <a href="mailto:hello@timberseek.co">hello@timberseek.co</a>. Selling to new builders
+        instead? See the <a href="/">Builder Feed</a>. See our <a href="/terms">Terms</a> and
+        <a href="/privacy">Privacy Policy</a>.
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="meta">
+      <span class="brand"><img class="mark" src="/logo.svg" alt="" width="24" height="24"> Timberseek</span><br>
+      Timberseek™ is a service mark of Timberseek LLC.<br>
+      © 2026 Timberseek LLC · All rights reserved.<br>
+      7901 4th St N, Ste 300, St. Petersburg, FL 33702
+    </div>
+    <div class="legal">
+      <a href="mailto:hello@timberseek.co">hello@timberseek.co</a> · <a href="tel:+16785498320">678.549.8320</a><br>
+      <a href="#request">Contractor lien check</a> · <a href="#how">How it works</a> · <a href="/">Builder Feed</a> · <a href="/report/">Market report</a><br>
+      <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
