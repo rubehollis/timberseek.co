@@ -423,6 +423,22 @@
     $('billingCard').hidden = false;
     document.title = "You're in · Timberseek";
   }
+  // Free sample report request: /profile?sample=1 (linked from the homepage).
+  // Same form, framed as a request; the email says it's a sample request.
+  var isSample = !sessionId && params.get('sample') === '1';
+  if (isSample) {
+    $('eyebrow').textContent = 'Free sample report';
+    $('title').textContent = 'Tell us what to look for.';
+    $('lede').textContent = "We'll send a sample report of the most active builders in your market within one business day. " +
+      'No card needed. If you start the Builder Feed later, these answers become your job profile.';
+    document.querySelector('label[for="email"]').textContent = 'Email *';
+    $('submitBtn').firstChild.textContent = 'Send my sample request ';
+    document.querySelector('#done .eyebrow').textContent = 'Request received';
+    document.querySelector('#done h2').textContent = 'Your sample report is on its way.';
+    document.querySelector('#done p').textContent = "We'll email your free sample report within one business day. " +
+      'If it looks like your next accounts, you can start the Builder Feed from timberseek.co.';
+    document.title = 'Free sample report · Timberseek';
+  }
   // Prefill from link, e.g. /profile?email=…&company=…
   ['email', 'company', 'name'].forEach(function (k) { if (params.get(k)) $(k).value = params.get(k); });
 
@@ -498,6 +514,7 @@
       version: 1,
       submitted_at: new Date().toISOString(),
       stripe_checkout_session: sessionId || null,
+      request: isSample ? 'sample_report' : 'job_profile',
       company: $('company').value.trim(),
       contact: { name: $('name').value.trim(), email: $('email').value.trim(), phone: $('phone').value.trim() },
       business_type: values('business_type')[0] || null,
@@ -542,7 +559,7 @@
 
     if (!FORMSPREE_ID || FORMSPREE_ID === 'YOUR_FORM_ID') {
       var body = 'Job profile for ' + profile.company + '\n\n' + JSON.stringify(profile, null, 2);
-      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Job profile: ' + profile.company) +
+      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent((isSample ? 'Sample report request: ' : 'Job profile: ') + profile.company) +
         '&body=' + encodeURIComponent(body);
       showDone(true);
       return;
@@ -576,7 +593,7 @@
     var data = new FormData();
     rows.forEach(function (r) { if (r[1]) data.append(r[0], r[1]); });
     data.append('profile_json', JSON.stringify(profile));
-    data.append('_subject', 'Job profile: ' + profile.company + ' (' + marketLabel + ')');
+    data.append('_subject', (isSample ? 'Sample report request: ' : 'Job profile: ') + profile.company + ' (' + marketLabel + ')');
     data.append('_replyto', profile.contact.email);
     data.append('_gotcha', form.querySelector('input[name="_gotcha"]').value);
 
@@ -584,7 +601,7 @@
     fetch('https://formspree.io/f/' + FORMSPREE_ID, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); showDone(false); })
       .catch(function () {
-        btn.disabled = false; btn.firstChild.textContent = 'Save my job profile ';
+        btn.disabled = false; btn.firstChild.textContent = isSample ? 'Send my sample request ' : 'Save my job profile ';
         $('errors').innerHTML = 'That didn\'t go through. Please try again, or email <a href="mailto:' + TO + '">' + TO + '</a>.';
         $('errors').hidden = false;
       });
