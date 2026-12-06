@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="A weekly Builder Feed for truss plants, lumber yards and building-material suppliers: who is pulling permits in your delivery radius, what changed, and how to reach them. Free sample report for your market.">
-<title>Timberseek</title>
+<title>Timberseek · Builder leads from building permits for lumber yards and truss plants</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Timberseek">
+<meta property="og:url" content="https://timberseek.co/">
+<meta property="og:title" content="Timberseek · Find the builders buying lumber in your territory">
+<meta property="og:description" content="Every Monday: the builders pulling permits in your delivery radius, what changed, and how to reach them. For truss plants, lumber yards and building-material suppliers. Free sample report.">
+<meta property="og:image" content="https://timberseek.co/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://timberseek.co/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#1F4D3A">
 
@@ -534,6 +544,16 @@
     line-height: 1.4;
   }
 
+  /* ─── FAQ ─────────────────────────────────────────────── */
+  .faq { max-width: 860px; border-top: 1.5px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--rule); padding: 18px 0; }
+  .faq summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.15;
+    color: var(--fg); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--mono); color: var(--accent); flex: none; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq p { margin: 12px 0 0; font-size: 17px; color: var(--body-fg); max-width: 70ch; }
+
   /* ─── FOUNDER ─────────────────────────────────────────── */
   .founder { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 860px; }
   .founder-mark {
@@ -818,7 +838,7 @@
       Timberseek <span class="tm">™</span>
     </a>
     <span class="status">
-      <span><span class="dot"></span>NOW OPEN<span class="mobile-hide"> · RALEIGH–DURHAM–CARY</span></span>
+      <span><span class="dot"></span>NOW OPEN<span class="mobile-hide"> IN 5 MARKETS</span></span>
     </span>
   </nav>
 
@@ -840,11 +860,11 @@
         <a href="#how" class="btn btn-ghost">See how it works</a>
       </div>
       <p class="trust">
-<b>Free sample for your market</b> · first month refundable · <b>no commission</b>, no contract
+<b>Free sample for your market</b> · first month refundable · <b>no commission</b>, no contract · <b>3 suppliers per trade, per market</b>
       </p>
       <p class="trust coverage">
         Open in Raleigh–Durham–Cary, Miami-Dade, City of Miami, Orlando and DeKalb County.
-        Covering another market? <a href="/profile?sample=1">Ask</a>: we track permits in 20 states.
+        Covering another market? <a href="/profile?sample=1">Ask</a>: we track permits in <span data-stat="states">20</span> states.
       </p>
     </div>
 
@@ -896,9 +916,8 @@
       <div class="pillar">
         <span class="no">03 — Get in earlier</span>
         <h3>Reach builders before they pick a supplier.</h3>
-        <p>Where a city publishes it, the feed includes permits still in review, not only issued ones,
-           and every builder is scored from 0 to 50 on job stage, how much lumber the work uses, how many
-           jobs they have going, and whether their contact details are on file.</p>
+        <p>Where a city publishes it, the feed includes permits still in review, not only issued ones, so
+           you can call while the builder is still lining up suppliers.</p>
       </div>
     </div>
   </section>
@@ -914,7 +933,7 @@
       <div class="step">
         <span class="step-no">1</span>
         <h3>Pull</h3>
-        <p>We pull permits from 48 city and county permit systems every week, and normalize
+        <p>We pull permits from <span data-stat="sources">50</span> city and county permit systems every week, and normalize
            every record to one format: contractor, job address, permit type, and status.</p>
       </div>
       <div class="step">
@@ -968,8 +987,8 @@
 
     <div class="proof">
       <span class="tag">From a live report</span>
-      <span>Raleigh, Durham and Cary, May 8 to Nov 4, 2026: <b>4,964</b> permits from <b>1,586</b> active
-        builders, <b>1,031</b> of them with an email on the permit.</span>
+      <span>Raleigh, Durham and Cary, <span data-stat="rdc_window">Jun 8 to Dec 5, 2026</span>: <b data-stat="rdc_permits">4,896</b> permits from <b data-stat="rdc_builders">1,582</b> active
+        builders, <b data-stat="rdc_email">1,186</b> of them with an email on the permit.</span>
     </div>
   </section>
 
@@ -977,9 +996,10 @@
   <section class="band" id="pricing">
     <div class="section-head">
       <span class="eyebrow">Pricing</span>
-      <h2>One price per market. First month refundable.</h2>
+      <h2>One price per market. Three seats per trade.</h2>
       <p>One flat monthly price for each metro market you cover. No commission on the business you win,
-         no contract.</p>
+         no contract. We sell each market to <b>no more than three suppliers per trade</b>, so the builders
+         on your list aren't on every competitor's list too.</p>
     </div>
 
     <div class="price-grid two">
@@ -1003,9 +1023,12 @@
       <li>Month to month</li>
       <li>First month refundable</li>
       <li>Unlimited users</li>
+      <li>3 suppliers per trade, per market</li>
       <li>Bundle pricing for 2+ markets</li>
       <li>Cancel in one click</li>
     </ul>
+    <p class="price-aside"><b>Founding subscribers:</b> the first three suppliers per trade in each market keep
+      $499/month for their first 12 months, even if the price goes up.</p>
     <p class="price-aside">Sell to contractors on account? Try the free
       <a href="/credit">contractor lien check</a>: liens and tax liens filed against your accounts
       (Broward County, FL).</p>
@@ -1058,26 +1081,26 @@
         <span class="eyebrow">The data behind it</span>
         <h2>Public records, cleaned up, scored, and delivered.</h2>
         <p>Permits are public, so why pay? Because each city and county publishes them differently. We pull
-           48 permit systems into one format every week, merge a project's sub-permits, remove electricians,
+           <span data-stat="sources">50</span> permit systems into one format every week, merge a project's sub-permits, remove electricians,
            pool contractors and permit-filing services, and flag what changed since last Monday. You get
            the calls worth making, not a spreadsheet to clean.</p>
       </div>
 
       <div class="data-stats">
         <div class="data-stat">
-          <div class="figure">48</div>
+          <div class="figure" data-stat="sources">50</div>
           <div class="label">Live permit<br>sources</div>
         </div>
         <div class="data-stat">
-          <div class="figure">20</div>
+          <div class="figure" data-stat="states">20</div>
           <div class="label">States<br>covered</div>
         </div>
         <div class="data-stat">
-          <div class="figure">6,160</div>
-          <div class="label">Active builders in<br>contact-ready markets</div>
+          <div class="figure" data-stat="contact_builders">6,703</div>
+          <div class="label">Active builders with<br>a phone or email</div>
         </div>
         <div class="data-stat">
-          <div class="figure">2,413</div>
+          <div class="figure" data-stat="email_builders">2,792</div>
           <div class="label">Builders with an email<br>on the permit</div>
         </div>
       </div>
@@ -1085,6 +1108,45 @@
   </div>
 
   <!-- CTA / SIGNUP -->
+  <section class="band" id="faq">
+    <div class="section-head">
+      <span class="eyebrow">Questions</span>
+      <h2>What suppliers ask before they start.</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Who else gets this list?</summary>
+        <p>No more than three suppliers per trade in each market: three truss plants, three lumber yards, three
+           window, door and millwork suppliers, three distributors. When a trade in a market is full, new
+           requests go on a waitlist. You keep your seat for as long as you subscribe.</p>
+      </details>
+      <details>
+        <summary>How is this different from Dodge or ConstructConnect?</summary>
+        <p>Those services are built around commercial and public projects out for bid, sold on annual contracts
+           to large sales teams. Timberseek covers the residential permits a yard or truss plant lives on, new homes
+           and additions, scored for how much lumber they use, with the builder's contact details, for one flat
+           monthly price per market.</p>
+      </details>
+      <details>
+        <summary>Is my market covered?</summary>
+        <p>The Builder Feed is open in Raleigh–Durham–Cary, NC; DeKalb County, GA; Miami-Dade County, FL; City of
+           Miami, FL; and Orlando, FL. We track permits in <span data-stat="states">20</span> states, so if you
+           deliver somewhere else, <a href="/profile?sample=1">ask for a sample</a> and we'll tell you what we have.</p>
+      </details>
+      <details>
+        <summary>Is it OK to contact builders from permit records?</summary>
+        <p>Permits are public records, and the contact details come straight from them. Treat them like any business
+           lead: say who you are, honor opt-outs, and follow the rules on calling and texting cell phones. Timberseek
+           never contacts builders itself. Our <a href="/terms">Terms</a> spell out your responsibilities.</p>
+      </details>
+      <details>
+        <summary>What if it doesn't work for us?</summary>
+        <p>Cancel in one click from your billing page; there's no contract. If your first month doesn't earn its
+           keep, ask and we refund it.</p>
+      </details>
+    </div>
+  </section>
+
   <section class="band" id="about">
     <div class="founder">
       <div class="founder-mark" aria-hidden="true">RH</div>
@@ -1153,7 +1215,7 @@
     </div>
     <div class="legal">
       <a href="mailto:hello@timberseek.co">hello@timberseek.co</a> · <a href="tel:+16785498320">678.549.8320</a><br>
-      <a href="#request">Get started</a> · <a href="#pricing">Pricing</a> · <a href="#how">How it works</a><br>
+      <a href="#request">Get started</a> · <a href="#pricing">Pricing</a> · <a href="#how">How it works</a> · <a href="#faq">Questions</a><br>
       <a href="https://billing.stripe.com/p/login/eVq7sM8Rnbwx4cH1zD8ww00">Manage billing</a> · <a href="/profile">Job profile</a><br>
       <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a>
     </div>
