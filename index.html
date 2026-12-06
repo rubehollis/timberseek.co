@@ -534,6 +534,18 @@
     line-height: 1.4;
   }
 
+  /* ─── FOUNDER ─────────────────────────────────────────── */
+  .founder { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 860px; }
+  .founder-mark {
+    width: 96px; height: 96px; border-radius: 8px; background: var(--accent); color: var(--bg);
+    display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 40px;
+  }
+  .founder h2 { margin: 8px 0 14px; font-family: var(--display); font-weight: 700; font-size: clamp(34px, 4.6vw, 48px); line-height: 1; letter-spacing: -0.01em; color: var(--fg); }
+  .founder p { font-size: 18px; color: var(--body-fg); margin: 0 0 14px; max-width: 62ch; }
+  @media (max-width: 600px) { .founder { grid-template-columns: 1fr; gap: 18px; } .founder-mark { width: 64px; height: 64px; font-size: 28px; } }
+  .trust.coverage { margin-top: 6px; }
+  .price-aside { margin: 18px 0 0; font-size: 16px; color: var(--body-fg); }
+
   /* ─── PRICING ─────────────────────────────────────────── */
   .price-grid {
     display: grid;
@@ -830,6 +842,10 @@
       <p class="trust">
 <b>Free sample for your market</b> · first month refundable · <b>no commission</b>, no contract
       </p>
+      <p class="trust coverage">
+        Open in Raleigh–Durham–Cary, Miami-Dade, City of Miami, Orlando and DeKalb County.
+        Covering another market? <a href="/profile?sample=1">Ask</a>: we track permits in 20 states.
+      </p>
     </div>
 
     <aside class="permit-card" aria-label="Sample permit record">
@@ -897,7 +913,7 @@
       <div class="step">
         <span class="step-no">1</span>
         <h3>Pull</h3>
-        <p>We query county and city permit portals on ArcGIS, Socrata, CKAN, and OpenDataSoft, and normalize
+        <p>We pull permits from 48 city and county permit systems every week, and normalize
            every record to one format: contractor, job address, permit type, and status.</p>
       </div>
       <div class="step">
@@ -961,8 +977,8 @@
     <div class="section-head">
       <span class="eyebrow">Pricing</span>
       <h2>One price per market. First month refundable.</h2>
-      <p>One flat monthly price for each metro market you cover, and an optional lien add-on for the
-         accounts you already sell to. No commission on the business you win, no contract.</p>
+      <p>One flat monthly price for each metro market you cover. No commission on the business you win,
+         no contract.</p>
     </div>
 
     <div class="price-grid two">
@@ -974,12 +990,10 @@
            DeKalb County, GA; Miami-Dade County, FL; City of Miami, FL; and Orlando, FL.</p>
       </div>
       <div class="price">
-        <div class="size">Add-on · Account Watch with liens</div>
-        <div class="amt" style="font-size:40px;">Pricing on request</div>
-        <p class="eg">Account Watch adds the liens: new claims of lien and tax liens filed against the builders you
-           already sell to, traced to the job and flagged in your Monday email. Broward County, FL now;
-           Miami-Dade County next.</p>
-        <a class="price-link" href="/credit">Start with a free lien check →</a>
+        <div class="size">The math · one new account</div>
+        <div class="amt">$5,988<small>/ year</small></div>
+        <p class="eg">That's the feed for a full year. A single new-home framing package often costs more
+           than that on its own, so one new builder account that starts buying from you pays for the year.</p>
       </div>
     </div>
 
@@ -991,6 +1005,9 @@
       <li>Bundle pricing for 2+ markets</li>
       <li>Cancel in one click</li>
     </ul>
+    <p class="price-aside">Sell to contractors on account? Try the free
+      <a href="/credit">contractor lien check</a>: liens and tax liens filed against your accounts
+      (Broward County, FL).</p>
 
   </section>
 
@@ -1039,8 +1056,10 @@
       <div class="section-head">
         <span class="eyebrow">The data behind it</span>
         <h2>Public records, cleaned up, scored, and delivered.</h2>
-        <p>Timberseek doesn't invent leads. We aggregate what's already public — construction permits —
-           and turn it into something a sales team can actually act on.</p>
+        <p>Permits are public, so why pay? Because each city and county publishes them differently. We pull
+           48 permit systems into one format every week, merge a project's sub-permits, remove electricians,
+           pool contractors and permit-filing services, and flag what changed since last Monday. You get
+           the calls worth making, not a spreadsheet to clean.</p>
       </div>
 
       <div class="data-stats">
@@ -1065,6 +1084,23 @@
   </div>
 
   <!-- CTA / SIGNUP -->
+  <section class="band" id="about">
+    <div class="founder">
+      <div class="founder-mark" aria-hidden="true">RH</div>
+      <div>
+        <span class="eyebrow">Who's behind it</span>
+        <h2>Built by someone who sells lumber.</h2>
+        <p>I'm Rube Hollis. I sell lumber to builders in South Florida as an independent account manager,
+           and I built Timberseek to find my own next accounts: every Monday, the builders pulling permits in
+           my territory, with a number to call.</p>
+        <p>Before lumber I worked as a federal management analyst, which is where the habit of turning messy
+           public records into something usable comes from. Questions about your market? Write me at
+           <a href="mailto:hello@timberseek.co">hello@timberseek.co</a> or call
+           <a href="tel:+16785498320">678.549.8320</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="cta-band" id="request">
     <div>
       <span class="eyebrow">Get started</span>
