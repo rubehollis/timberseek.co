@@ -825,6 +825,8 @@
   form.signup textarea:focus { outline: 2px solid var(--accent); outline-offset: -2px; border-color: var(--accent); }
   form.signup .label .opt { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
   form.signup [aria-invalid="true"] { border-color: #A33A1E; }
+  .signup .watch-btn { margin-top: 14px; }
+  .signup .watch-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
   /* ─── FAQ ─────────────────────────────────────────────── */
   .faq { max-width: 860px; border-top: 1.5px solid var(--line); }
   .faq details { border-bottom: 1px solid var(--rule); padding: 18px 0; }
@@ -1028,7 +1030,7 @@
         <p>You get the report: each account's verdict, the liens behind every flag by Clerk's file number, and a
            spreadsheet. If it's useful, Account Watch sends you new filings against your accounts as they're
            recorded, for $99 a month for Broward County. When Miami-Dade goes live, a South Florida plan will
-           cover both counties. There's no obligation.</p>
+           cover both counties. There's no obligation. Ready to start? <a href="https://buy.stripe.com/3cIdRa2sZbwx10vceh8ww03">Start Account Watch</a>.</p>
       </details>
     </div>
   </section>
@@ -1073,6 +1075,10 @@
         <div class="amt">Free<small>first check</small></div>
         <p class="then">No card, no contract. After you've seen your own accounts, Account Watch is
           <b>$99/month</b> for Broward County. A South Florida plan (Broward + Miami-Dade) is coming.</p>
+        <a class="btn btn-ghost watch-btn" href="https://buy.stripe.com/3cIdRa2sZbwx10vceh8ww03">Start Account Watch · $99/month
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+        </a>
+        <p class="watch-note">Secure checkout by Stripe. First month refundable, cancel anytime.</p>
       </div>
       <div class="fields">
         <label><span class="label">Company</span><input type="text" name="company" id="lc_company" autocomplete="organization" required></label>
