@@ -839,6 +839,7 @@
 
   /* ─── FOUNDER ─────────────────────────────────────────── */
   .founder { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 32px; align-items: start; max-width: 860px; }
+  .founder-photo { object-fit: cover; display: block; }
   .founder-mark {
     width: 96px; height: 96px; border-radius: 8px; background: var(--accent); color: var(--bg);
     display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 40px;
@@ -1037,7 +1038,7 @@
 
   <section class="band" id="founder">
     <div class="founder">
-      <div class="founder-mark" aria-hidden="true">RH</div>
+      <img class="founder-mark founder-photo" src="/founder.jpg" alt="Rube Hollis, founder of Timberseek" width="96" height="96">
       <div>
         <span class="eyebrow">Who's behind it</span>
         <h2>Built by someone who sells on terms.</h2>
