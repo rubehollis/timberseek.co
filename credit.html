@@ -807,7 +807,7 @@
 </style>
 <style>
   /* lien check page: the sample card is an account check, not a permit */
-  .permit-card.credit::before { content: "SAMPLE ACCOUNT CHECK"; }
+  .permit-card.credit::before { content: "REAL ACCOUNT CHECK"; }
   .flag {
     margin-top: 16px; padding: 12px 14px;
     background: rgba(184, 105, 30, 0.10);
@@ -867,8 +867,8 @@
       </h1>
       <p class="lede">
         Every claim of lien recorded in the county names a supplier that wasn't paid on a real job.
-        We trace each one back to the contractor on that job and flag the accounts on your books
-        that other suppliers are filing against.
+        We trace them back to the contractor on the job wherever the county record allows, and flag
+        the accounts on your books that other suppliers are filing against.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#request">
@@ -878,21 +878,23 @@
         <a class="btn btn-ghost" href="#how">How it works</a>
       </div>
       <p class="trust"><b>Broward County</b> live · Miami-Dade coming · Public county records only</p>
+      <p class="trust">Since Jan 2025: 74,855 notices of commencement · 3,227 supplier liens · 5,612 tax liens</p>
     </div>
 
     <!-- lien-card:start -->
-    <div class="permit-card credit" aria-label="Sample account check">
+    <div class="permit-card credit" aria-label="Real account check, name withheld">
       <h3>Contractor watch</h3>
-      <div class="permit-row"><span class="label">Contractor</span><span class="value hi">Coastline Roofing LLC</span></div>
-      <div class="permit-row"><span class="label">Jobs, 12 mo</span><span class="value">41 notices of commencement</span></div>
-      <div class="permit-row"><span class="label">Liens on jobs</span><span class="value">6, from 4 other suppliers · 2 released</span></div>
+      <div class="permit-row"><span class="label">Contractor</span><span class="value hi">Broward contractor · name withheld</span></div>
+      <div class="permit-row"><span class="label">Jobs since Jan 2025</span><span class="value">262 notices of commencement</span></div>
+      <div class="permit-row"><span class="label">Liens on jobs</span><span class="value">18, from 2 other suppliers · 6 released</span></div>
       <div class="permit-row"><span class="label">Tax liens</span><span class="value">1 · FL Dept. of Revenue</span></div>
-      <div class="permit-row"><span class="label">Latest</span><span class="value">Claim of lien · Nov 18</span></div>
+      <div class="permit-row"><span class="label">Latest lien</span><span class="value">Dec 29, 2025</span></div>
       <div class="flag">
         <div class="label">Liens per 100 jobs</div>
-        <div class="value">14.6</div>
+        <div class="value">6.9</div>
+        <div class="parts">Broward average: 0.9</div>
       </div>
-      <p class="permit-note">Sample only: the contractor and figures are made up to show the format.</p>
+      <p class="permit-note">A real contractor from Broward County records, Jan 2025 – Dec 2026. Name withheld.</p>
     </div>
     <!-- lien-card:end -->
   </section>
@@ -924,7 +926,8 @@
         <span class="no">01</span>
         <h3>Every lien, traced to a job</h3>
         <p>A supplier's lien names the property owner, not the contractor. We match it to the notice of
-           commencement on the same parcel, so each lien lands on the contractor who ran the job.</p>
+           commencement on the same parcel, so each lien we can match lands on the contractor who ran the job. The report shows how
+           each one was matched.</p>
       </div>
       <div class="pillar">
         <span class="no">02</span>
