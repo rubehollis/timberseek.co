@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A weekly Builder Feed for truss plants, lumber yards and building-material suppliers: who is pulling permits in your delivery radius, what changed, and how to reach them. Free sample report for your market.">
-<title>Timberseek · Builder leads from building permits for lumber yards and truss plants</title>
+<meta name="description" content="Two tools for building-material suppliers from county records: Lien Watch flags the contractors who are a credit risk before you ship, and the Builder Feed finds the builders pulling permits in your delivery radius. Free first check and free sample.">
+<title>Timberseek · Lien intelligence and builder leads for building-material suppliers</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Timberseek">
 <meta property="og:url" content="https://timberseek.co/">
-<meta property="og:title" content="Timberseek · Find the builders buying lumber in your territory">
-<meta property="og:description" content="Every Monday: the builders pulling permits in your delivery radius, what changed, and how to reach them. For truss plants, lumber yards and building-material suppliers. Free sample report.">
+<meta property="og:title" content="Timberseek · Lien intelligence and builder leads for suppliers">
+<meta property="og:description" content="Two tools for building-material suppliers: Lien Watch flags the contractors who are a credit risk before you ship, and the Builder Feed finds the builders pulling permits near you. Free first check and free sample.">
 <meta property="og:image" content="https://timberseek.co/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -247,6 +247,39 @@
     margin: 0;
   }
   .hero .trust b { color: var(--fg); font-weight: 600; }
+
+  /* two-path hero */
+  section.hero.hero-split { display: block; }
+  .hero-lead { max-width: 60ch; }
+  .paths {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    margin: 4px 0 22px; align-items: stretch;
+  }
+  @media (max-width: 820px) { .paths { grid-template-columns: 1fr; } }
+  .path-card {
+    background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px;
+    padding: 28px; display: flex; flex-direction: column;
+  }
+  .path-card.primary { border-color: var(--forest); border-width: 2px; }
+  .path-tag {
+    font-family: var(--display); font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; font-size: 13px; color: var(--muted); margin-bottom: 12px;
+  }
+  .path-card.primary .path-tag { color: var(--forest); }
+  .path-card h2 {
+    font-family: var(--display); font-weight: 700; font-size: clamp(26px, 3.2vw, 33px);
+    line-height: 1.02; letter-spacing: -0.01em; margin: 0 0 12px; color: var(--fg);
+  }
+  .path-card > p { font-size: 17px; line-height: 1.45; color: var(--body-fg); margin: 0 0 14px; }
+  .path-offer {
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--muted); margin-top: auto;
+  }
+  .path-offer b { color: var(--fg); font-weight: 600; }
+  .path-cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 16px; }
+  .path-link { font-weight: 700; font-size: 15px; text-decoration: none; color: var(--accent); }
+  .path-link:hover { color: var(--mark); text-decoration: underline; }
+  .permit-proof { max-width: 420px; margin: 0 0 36px; }
 
   /* ─── PERMIT CARD (hero right) ────────────────────────── */
   .permit-card {
@@ -843,34 +876,67 @@
     </span>
   </nav>
 
-  <section class="hero">
-    <div>
-      <span class="eyebrow">Permit intelligence for the timber trade</span>
+  <section class="hero hero-split">
+    <div class="hero-lead">
+      <span class="eyebrow">Permit &amp; lien intelligence for building-material suppliers</span>
       <h1 class="hero-title">
-        Find the builders buying lumber in your territory <em>before your competitors do.</em>
+        <em>Flag the contractors who won't pay.</em> Find the builders who will buy.
       </h1>
       <p class="lede">
-        Every Monday, Timberseek emails truss plants, lumber yards and building-material suppliers
-        the builders pulling permits inside their delivery radius: who is new, who is busier, and
-        how to reach them, with the email and phone taken straight from the permit.
-      </p>
-      <div class="cta-row">
-        <a href="/profile?sample=1" class="btn btn-primary">Get a free sample report
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
-        </a>
-        <a href="#how" class="btn btn-ghost">See how it works</a>
-      </div>
-      <p class="trust">
-<b>Free sample for your market</b> · first month refundable · <b>no commission</b>, no contract · <b>3 suppliers per trade, per market</b>
-      </p>
-      <p class="trust coverage">
-        Open in Raleigh–Durham–Cary, Miami-Dade, City of Miami, Orlando and DeKalb County.
-        Covering another market? <a href="/profile?sample=1">Ask</a>: we track permits in <span data-stat="states">20</span> states.
+        Timberseek turns county permit and lien records into two tools for building-material
+        suppliers &mdash; one for your credit team, one for your sales team.
       </p>
     </div>
 
-<!-- hero-card:start -->
-    <aside class="permit-card" aria-label="A real builder from a live report, name hidden">
+    <div class="paths">
+      <article class="path-card primary">
+        <span class="path-tag">Start here &middot; credit &amp; AR teams</span>
+        <h2>Know which contractors are a credit risk before you ship.</h2>
+        <p>Every lien filed in the county, matched to the contractor on the job and ranked by
+           liens per 100 jobs &mdash; not raw count &mdash; so you see which accounts other
+           suppliers are already chasing.</p>
+        <p class="path-offer"><b>Free first check</b> of up to 100 accounts &middot; Lien Watch alerts <b>$99/mo</b>, Broward County</p>
+        <div class="path-cta">
+          <a href="/credit" class="btn btn-primary">Check my contractor accounts
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+          </a>
+          <a href="/credit#how" class="path-link">How Lien Watch works &rarr;</a>
+        </div>
+      </article>
+
+      <article class="path-card">
+        <span class="path-tag">Sales teams</span>
+        <h2>Find the builders buying lumber in your territory.</h2>
+        <p>Every Monday, the builders pulling permits inside your delivery radius &mdash; who is
+           new, who is busier, and how to reach them, with the email and phone taken straight
+           from the permit.</p>
+        <p class="path-offer"><b>Free sample</b> for your market &middot; Builder Feed <b>$499/mo</b> per metro, first month refundable</p>
+        <div class="path-cta">
+          <a href="/profile?sample=1" class="btn btn-ghost">Get a free sample report</a>
+          <a href="#how" class="path-link">See how it works &rarr;</a>
+        </div>
+      </article>
+    </div>
+
+    <p class="trust coverage">
+      County records, updated daily &middot; cancel anytime &middot; open in Raleigh&ndash;Durham&ndash;Cary,
+      Miami-Dade, City of Miami, Orlando and DeKalb County. Another market?
+      <a href="/profile?sample=1">Ask</a> &mdash; we track permits in <span data-stat="states">20</span> states.
+    </p>
+  </section>
+
+  <!-- WHAT IT DOES -->
+  <section class="band" id="what">
+    <div class="section-head">
+      <span class="eyebrow">What Timberseek does</span>
+      <h2>A plain list goes stale by week six. The feed leads with what changed.</h2>
+      <p>You already know most of the builders in your area. The Builder Feed opens every week with the
+         ones you don't, and tells you what your own accounts are up to.</p>
+    </div>
+
+    <div class="permit-proof">
+    <!-- hero-card:start -->
+    <aside class="permit-card" aria-label="A real builder from a live Builder Feed report, name hidden">
       <h3>One builder from a live report</h3>
       <div class="permit-row"><span class="label">Builder</span><span class="value">INDEPENDENT BUILDER · NAME HIDDEN</span></div>
       <div class="permit-row"><span class="label">Phone</span><span class="value">(919) •••-••90 · ON PERMIT</span></div>
@@ -888,15 +954,6 @@
         <a href="/report/">See our live South Florida report →</a></p>
     </aside>
     <!-- hero-card:end -->
-  </section>
-
-  <!-- WHAT IT DOES -->
-  <section class="band" id="what">
-    <div class="section-head">
-      <span class="eyebrow">What Timberseek does</span>
-      <h2>A plain list goes stale by week six. The feed leads with what changed.</h2>
-      <p>You already know most of the builders in your area. The Builder Feed opens every week with the
-         ones you don't, and tells you what your own accounts are up to.</p>
     </div>
 
     <div class="grid-3">
@@ -1221,7 +1278,7 @@
       <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refunds">Refunds</a>
     </div>
     <nav class="products" aria-label="Products">
-      <a href="/" aria-current="page">Builder Feed</a><span class="sep" aria-hidden="true">|</span><a href="/credit">Contractor Lien Check</a><span class="sep" aria-hidden="true">|</span><a href="/report/">Market Report</a>
+      <a href="/credit">Contractor Lien Check</a><span class="sep" aria-hidden="true">|</span><a href="/" aria-current="page">Builder Feed</a><span class="sep" aria-hidden="true">|</span><a href="/report/">Market Report</a>
     </nav>
   </footer>
 
