@@ -912,7 +912,9 @@
         <label><span class="label">Do you know which jobs make money and which lose it?</span><select name="job_profit" id="bk_jobs" required><option value="">Choose one</option><option>Yes</option><option>Roughly</option><option>No</option></select></label>
         <label><span class="label">Are your books up to date?</span><select name="behind" id="bk_behind" required><option value="">Choose one</option><option>Up to date</option><option>A month or two behind</option><option>More than two months behind</option><option>Not sure</option></select></label>
         <label><span class="label">Do you need job costing or a WIP schedule for bonding or a lender?</span><select name="wip" id="bk_wip" required><option value="">Choose one</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
-        <p class="notice" style="font-size:14px;line-height:1.5;margin:4px 0 0">We'll pass your answers to Balanzly, a bookkeeping firm for contractors, who will contact you. Timberseek is paid a referral fee if you become their client.</p>
+        <label><span class="label">Annual revenue</span><select name="revenue" id="bk_revenue" required><option value="">Choose one</option><option>Under $250k</option><option>$250k–$1M</option><option>$1M–$5M</option><option>Over $5M</option></select></label>
+        <label><span class="label">When do you want help?</span><select name="timing" id="bk_timing" required><option value="">Choose one</option><option>Now</option><option>Within 3 months</option><option>Just looking</option></select></label>
+        <p class="notice" style="font-size:14px;line-height:1.5;margin:4px 0 0">If it looks like a fit, we'll pass your answers to Balanzly, a bookkeeping firm for contractors, who will contact you. Timberseek is paid a referral fee if you become their client.</p>
         <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
         <p class="error" id="bk_error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary" id="bk_submit">Request my free review <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M1 7h12M8 2l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></button>
@@ -966,18 +968,48 @@
     var need = [['bk_company', 'your company'], ['bk_name', 'your name'], ['bk_email', 'your email'], ['bk_phone', 'your phone'],
                 ['bk_trade', 'your trade'], ['bk_type', 'residential or commercial'], ['bk_state', 'your state'],
                 ['bk_keeper', 'who keeps your books'], ['bk_software', 'your software'], ['bk_jobs', 'whether you know which jobs make money'],
-                ['bk_behind', 'whether your books are up to date'], ['bk_wip', 'whether you need job costing or a WIP']];
+                ['bk_behind', 'whether your books are up to date'], ['bk_wip', 'whether you need job costing or a WIP'],
+                ['bk_revenue', 'your annual revenue'], ['bk_timing', 'when you want help']];
     for (var i = 0; i < need.length; i++) {
       if (!v(need[i][0])) return fail('Please add ' + need[i][1] + '.', $(need[i][0]));
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('bk_email'))) return fail('That email doesn\'t look right.', $('bk_email'));
     
-    // A fit, per Balanzly: books behind, kept by the owner or nobody, not set up by job, or a WIP needed for bonding or a lender.
-    var fit = ['Myself', 'Nobody right now'].indexOf(v('bk_keeper')) >= 0 ||
-              v('bk_behind') !== 'Up to date' || v('bk_jobs') !== 'Yes' || v('bk_wip') === 'Yes';
+    // Vetting. Three outcomes:
+    //   fit     -> subject "Balanzly introduction:", forwarded to Balanzly by the Outlook rule
+    //   review  -> subject "Bookkeeping enquiry, review:", stays with Rube
+    //   notfit  -> subject "Bookkeeping enquiry, not a fit:", stays with Rube
+    var STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+    var NAMES = ['alabama','alaska','arizona','arkansas','california','colorado','connecticut','delaware','district of columbia','florida','georgia','hawaii','idaho','illinois','indiana','iowa','kansas','kentucky','louisiana','maine','maryland','massachusetts','michigan','minnesota','mississippi','missouri','montana','nebraska','nevada','new hampshire','new jersey','new mexico','new york','north carolina','north dakota','ohio','oklahoma','oregon','pennsylvania','rhode island','south carolina','south dakota','tennessee','texas','utah','vermont','virginia','washington','west virginia','wisconsin','wyoming'];
+    var st = v('bk_state').replace(/\./g, '').toLowerCase();
+    var usState = STATES.indexOf(st.toUpperCase()) >= 0 || NAMES.indexOf(st) >= 0;
+    var keeper = v('bk_keeper'), behind = v('bk_behind'), jobs = v('bk_jobs'), wip = v('bk_wip');
+    var strong = [];
+    if (keeper === 'Myself' || keeper === 'Nobody right now') strong.push('books kept by ' + (keeper === 'Myself' ? 'the owner' : 'nobody'));
+    if (behind === 'A month or two behind' || behind === 'More than two months behind') strong.push('books ' + behind.toLowerCase());
+    if (jobs === 'No') strong.push("doesn't know which jobs make money");
+    if (wip === 'Yes') strong.push('needs job costing or WIP');
+    var weak = jobs === 'Roughly' || behind === 'Not sure' || wip === 'Not sure';
+    var bigEnough = v('bk_revenue') !== 'Under $250k';
+    var ready = v('bk_timing') !== 'Just looking';
+    var outcome, why = [];
+    if (!strong.length && !weak) {
+      outcome = 'notfit'; why.push('no sign of need: books kept up to date, and the owner knows which jobs make money');
+    } else if (usState && bigEnough && ready && strong.length) {
+      outcome = 'fit';
+    } else {
+      outcome = 'review';
+      if (!usState) why.push('state not recognised as a US state');
+      if (!bigEnough) why.push('revenue under $250k');
+      if (!ready) why.push('just looking');
+      if (!strong.length) why.push('only weak signs of need (Roughly or Not sure answers)');
+    }
+    var LABEL = { fit: 'Balanzly introduction (fit)', review: 'Bookkeeping enquiry (review before forwarding)', notfit: 'Bookkeeping enquiry (not a fit)' };
+    var PREFIX = { fit: 'Balanzly introduction: ', review: 'Bookkeeping enquiry, review: ', notfit: 'Bookkeeping enquiry, not a fit: ' };
     var company = v('bk_company');
     var data = new FormData();
-    data.append('Request', fit ? 'Balanzly introduction (fit)' : 'Bookkeeping enquiry (not a fit)');
+    data.append('Request', LABEL[outcome]);
+    data.append(outcome === 'fit' ? 'Signs of need' : 'Why', (outcome === 'fit' ? strong : why).join('; '));
     data.append('Introduced by', 'Rube Hollis, Timberseek LLC (rube@timberseek.co, 786.383.3084)');
     data.append('Company', company);
     data.append('Contact', v('bk_name') + ' <' + v('bk_email') + '>, ' + v('bk_phone'));
@@ -987,8 +1019,10 @@
     data.append('Knows which jobs make money', v('bk_jobs'));
     data.append('Books up to date', v('bk_behind'));
     data.append('Needs job costing or WIP for bonding or a lender', v('bk_wip'));
+    data.append('Annual revenue', v('bk_revenue'));
+    data.append('Wants help', v('bk_timing'));
     data.append('Notice', 'Shown that answers go to Balanzly and that Timberseek is paid a referral fee');
-    data.append('_subject', (fit ? 'Balanzly introduction: ' : 'Bookkeeping enquiry, not a fit: ') + company + ' (' + v('bk_trade') + ', ' + v('bk_state') + ')');
+    data.append('_subject', PREFIX[outcome] + company + ' (' + v('bk_trade') + ', ' + v('bk_state') + ')');
     data.append('_replyto', v('bk_email'));
     data.append('_gotcha', form.querySelector('input[name="_gotcha"]').value);
     var btn = $('bk_submit'); btn.disabled = true; btn.firstChild.textContent = 'Sending… ';
