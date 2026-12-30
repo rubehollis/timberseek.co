@@ -976,7 +976,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('bk_email'))) return fail('That email doesn\'t look right.', $('bk_email'));
     
     // Vetting. Three outcomes:
-    //   fit     -> subject "Balanzly introduction:", forwarded to Balanzly by the Outlook rule
+    //   fit     -> (US state, revenue $1M+, wants help within 3 months, clear need) subject "Balanzly introduction:", forwarded to Balanzly by the Outlook rule
     //   review  -> subject "Bookkeeping enquiry, review:", stays with Rube
     //   notfit  -> subject "Bookkeeping enquiry, not a fit:", stays with Rube
     var STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
@@ -990,7 +990,8 @@
     if (jobs === 'No') strong.push("doesn't know which jobs make money");
     if (wip === 'Yes') strong.push('needs job costing or WIP');
     var weak = jobs === 'Roughly' || behind === 'Not sure' || wip === 'Not sure';
-    var bigEnough = v('bk_revenue') !== 'Under $250k';
+    var rev = v('bk_revenue');
+    var bigEnough = rev === '$1M–$5M' || rev === 'Over $5M';
     var ready = v('bk_timing') !== 'Just looking';
     var outcome, why = [];
     if (!strong.length && !weak) {
@@ -1000,7 +1001,7 @@
     } else {
       outcome = 'review';
       if (!usState) why.push('state not recognised as a US state');
-      if (!bigEnough) why.push('revenue under $250k');
+      if (!bigEnough) why.push('revenue ' + (rev === 'Under $250k' ? 'under $250k' : '$250k–$1M') + ', under the $1M floor');
       if (!ready) why.push('just looking');
       if (!strong.length) why.push('only weak signs of need (Roughly or Not sure answers)');
     }
